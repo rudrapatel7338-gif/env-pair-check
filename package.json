@@ -1,6 +1,6 @@
 {
   "name": "env-pair-check",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Compare .env files across environments with value-free CLI, JSON and offline HTML reports.",
   "private": true,
   "type": "module",
@@ -11,6 +11,7 @@
     "test": "node --test",
     "check": "node check.js",
     "matrix": "node matrix.js --demo",
+    "plan": "node plan.js --demo",
     "demo": "node check.js --demo"
   }
 }

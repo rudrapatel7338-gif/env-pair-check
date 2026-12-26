@@ -1,0 +1,32 @@
+name: Env Pair Check
+description: Report changes in required environment keys using two templates without loading production credentials.
+inputs:
+  before:
+    description: Path to the previous template.
+    required: true
+  after:
+    description: Path to the proposed template.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Compare required keys
+      shell: bash
+      env:
+        BEFORE_FILE: ${{ inputs.before }}
+        AFTER_FILE: ${{ inputs.after }}
+      run: |
+        set -eu
+        for file in "$BEFORE_FILE" "$AFTER_FILE"; do
+          if [[ -z "$file" || "$file" == -* || ! -f "$file" ]]; then
+            echo "Provide two readable template files."
+            exit 2
+          fi
+        done
+        report="$(mktemp)"
+        trap 'rm -f "$report"' EXIT
+        status=0
+        node "$GITHUB_ACTION_PATH/plan.js" --markdown "$BEFORE_FILE" "$AFTER_FILE" > "$report" || status=$?
+        cat "$report" >> "$GITHUB_STEP_SUMMARY"
+        cat "$report"
+        exit "$status"

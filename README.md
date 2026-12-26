@@ -1,10 +1,78 @@
 # env-pair-check
 
-Find missing, blank and duplicate environment variables before starting your app. Compare a shared template with a local configuration file using Node.js alone. Reports show variable names and line numbers. Values stay out of the output.
+Check which environment keys an app needs **before deployment and during rollback**. Compare development, staging and production side by side, or check a pull request using templates alone. Runs locally with Node.js 22.12 or newer and zero installed dependencies.
+
+[Download main as ZIP](https://github.com/rudrapatel7338-gif/env-pair-check/archive/refs/heads/main.zip) · [Report a problem](https://github.com/rudrapatel7338-gif/env-pair-check/issues/new) · [Contribute](CONTRIBUTING.md)
+
+## Try a rollback check in 30 seconds
+
+Extract the ZIP and open a terminal in the directory containing plan.js.
+
+```sh
+node plan.js --demo
+```
+
+Imagine a team replaces OLD_QUEUE with NEW_QUEUE. The deployment file contains PORT and NEW_QUEUE. The new version can start, but rolling back would leave the old worker without its queue setting.
+
+| Check | Result |
+| --- | --- |
+| Added requirement | NEW_QUEUE |
+| Removed requirement | OLD_QUEUE |
+| New version gaps | None |
+| Rollback gaps | OLD_QUEUE is missing |
+
+The demo exits with status 1 on purpose. Keep both settings until every old worker has stopped and the rollback window closes. Use this check to find missing or blank keys. It cannot validate credentials, network connectivity or the behavior of your application.
+
+## Pick a command
+
+| Goal | Command |
+| --- | --- |
+| See changes between two templates | `node plan.js before.example after.example` |
+| Check one file against both versions | `node plan.js before.example after.example .env` |
+| Show a Markdown summary in CI | `node plan.js --markdown before.example after.example` |
+| Compare several deployments | `node matrix.js .env.example dev=.env prod=.env.production` |
+| Check a single local file | `node check.js .env.example .env` |
+
+### Understand the deployment check
+
+With two files, any change in the required key set returns status 1. With three, the check looks for missing or blank keys from **either** template in the current configuration. Add `--fail-on-change` to also require review of every key addition or removal. Choose `--json` for structured output. Example values and ordering do not affect the key set. A removed key and an added key appear separately because the tool cannot infer renames.
+
+For plan.js, exit 0 means no blocking findings, 1 means review, and 2 means an input, syntax or argument error. The parser expects one assignment per line. No command edits the input files. Output includes key names, so inspect reports before sharing them.
+
+## Check pull requests with GitHub Actions
+
+The included composite action compares two **template** files and writes the key changes to the step summary. It requires Node.js 22.12+ and Bash. The following example assumes the repository has an existing .env.example in the base branch. It checks out the proposed commit and reads the prior template directly from the pull request's base commit. No production configuration is needed.
+
+```yaml
+name: Review environment changes
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  env-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Read previous template
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git show "$BASE_SHA:.env.example" > "$RUNNER_TEMP/base.example"
+      - uses: rudrapatel7338-gif/env-pair-check@main
+        with:
+          before: ${{ runner.temp }}/base.example
+          after: .env.example
+```
+
+The example tracks main for convenience. Pin the action to a reviewed commit for repeatable builds. A changed key set makes the step fail so reviewers can check the migration. Run it as an advisory check if expected changes should not block merging.
 
 ## Compare development, staging and production
-
-[Download v0.2.0 source](https://github.com/rudrapatel7338-gif/env-pair-check/archive/refs/tags/v0.2.0.zip) or clone this repository. Extract the archive and open a terminal in the folder containing matrix.js. Use Node.js 22.12 or newer. No installation or account is required to run the tool.
 
 Generate a searchable offline report from fictional data.
 
@@ -79,7 +147,7 @@ Multiline values are unsupported. Invalid lines stop the comparison so an incomp
 
 ## Contributing
 
-Run `node --test` from the project folder. For a bug report, include the Node.js version, expected output, and a small example using invented values. For a change, include a regression test in check.test.js or matrix.test.js and update the syntax notes above.
+Run `node --test` to exercise all three commands. See [the contribution guide](CONTRIBUTING.md) for test locations and instructions for sharing a reproducible example.
 
 ## License
 
