@@ -1,7 +1,7 @@
 {
   "name": "env-pair-check",
-  "version": "0.1.0",
-  "description": "Check a local .env against a template and report only key names and line numbers.",
+  "version": "0.2.0",
+  "description": "Compare .env files across environments with value-free CLI, JSON and offline HTML reports.",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -10,6 +10,7 @@
   "scripts": {
     "test": "node --test",
     "check": "node check.js",
+    "matrix": "node matrix.js --demo",
     "demo": "node check.js --demo"
   }
 }

@@ -1,5 +1,5 @@
 // Keep presence information only. Invalid lines may contain secrets.
-function parse(text, source) {
+export function parse(text, source) {
   const keys = new Map();
   const issues = [];
   const lines = text.split(/\r\n?|\n/);

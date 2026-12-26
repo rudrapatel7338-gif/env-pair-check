@@ -2,7 +2,41 @@
 
 Find missing, blank and duplicate environment variables before starting your app. Compare a shared template with a local configuration file using Node.js alone. Reports show variable names and line numbers. Values stay out of the output.
 
-## Try it in 10 seconds
+## Compare development, staging and production
+
+[Download v0.2.0 source](https://github.com/rudrapatel7338-gif/env-pair-check/archive/refs/tags/v0.2.0.zip) or clone this repository. Extract the archive and open a terminal in the folder containing matrix.js. Use Node.js 22.12 or newer. No installation or account is required to run the tool.
+
+Generate a searchable offline report from fictional data.
+
+```sh
+node matrix.js --demo --html > demo.html
+```
+
+Open **demo.html** in a browser. Select **Only keys to review** or search for a key. The demo intentionally returns status 1 with four findings. The report also shows seven healthy keys.
+
+| Key | Development | Staging | Production | What to check |
+| --- | --- | --- | --- | --- |
+| JWT_SECRET | Set | Set | Missing | Provide the required production key |
+| REDIS_URL | Set | Blank | Set | Fill the empty staging value |
+| DEBUG | Extra | — | — | Decide whether this belongs in the template |
+| VITE_API_SECRET | — | — | Extra | Check whether this should be server-only |
+
+To compare your own files, use a shared template and one or more named environments.
+
+```sh
+node matrix.js .env.example dev=.env staging=.env.staging prod=.env.production --html > report.html
+node matrix.js .env.example dev=.env prod=.env.production --json
+```
+
+Choose a **new** output filename. Shell redirection overwrites the destination. Keep generated reports private if key names or environment labels reveal project details. Avoid putting secrets in labels.
+
+- The default output is tab-separated text. HTML includes search and filters and works offline. JSON includes each key, its review status and a cell for each named file, in input order.
+- The matrix always flags extra keys. A dash means a key outside the template is absent in this file. Set means nonblank. Values can differ across files without creating an issue.
+- Names starting with `VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `NUXT_PUBLIC_` or `PUBLIC_` and containing terms like `SECRET` or `TOKEN` trigger review. This naming check can miss issues and flag legitimate public settings. It does not inspect bundles or prove exposure.
+- Duplicate keys, malformed lines and empty templates stop comparison. Fix the reported lines before rerunning. Status 0 means clean, 1 means review required, and 2 means an argument or read error.
+- Environment labels start with a letter and accept up to 32 letters, digits, hyphens or underscores. Labels must be unique ignoring case. The label `template` is reserved.
+
+## Check a single file
 
 Use Node.js 22.12 or newer. Open a terminal in this folder and run the demo. No package installation or real credentials are needed.
 
@@ -45,7 +79,7 @@ Multiline values are unsupported. Invalid lines stop the comparison so an incomp
 
 ## Contributing
 
-Run `node --test` from the project folder. For a bug report, include the Node.js version, expected output, and a small example using invented values. For a parser change, include a regression test in check.test.js and update the syntax notes above.
+Run `node --test` from the project folder. For a bug report, include the Node.js version, expected output, and a small example using invented values. For a change, include a regression test in check.test.js or matrix.test.js and update the syntax notes above.
 
 ## License
 
