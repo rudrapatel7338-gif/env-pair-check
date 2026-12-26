@@ -1,0 +1,15 @@
+{
+  "name": "env-pair-check",
+  "version": "0.1.0",
+  "description": "Check a local .env against a template and report only key names and line numbers.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.12.0" },
+  "bin": { "env-pair-check": "./check.js" },
+  "scripts": {
+    "test": "node --test",
+    "check": "node check.js",
+    "demo": "node check.js --demo"
+  }
+}
