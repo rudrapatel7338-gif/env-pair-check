@@ -2,7 +2,7 @@
 
 ## 1. Spot a rollback problem in the browser
 
-[Download the project](https://github.com/rudrapatel7338-gif/env-pair-check/archive/refs/heads/main.zip), extract it, and open **index.html** in your browser. The demo works offline and accepts no credentials.
+[Open the live demo](https://rudrapatel7338-gif.github.io/env-pair-check/) or [download the project](https://github.com/rudrapatel7338-gif/env-pair-check/archive/refs/heads/main.zip), extract it, and open **index.html** in your browser. The demo works offline and accepts no credentials.
 
 1. In **Rename a queue**, check which version is missing a key. Turn on OLD_QUEUE. Both versions should now have their required keys.
 2. In **Add a login service**, leave CALLBACK_URL off. The previous version should still have everything it needs.
@@ -46,7 +46,7 @@ A missing key points to the template. A blank key points to the local file. Use 
 
 ## 4. Help improve the project
 
-[Share feedback on GitHub](https://github.com/rudrapatel7338-gif/env-pair-check/issues) or [report a reproducible bug](https://github.com/rudrapatel7338-gif/env-pair-check/issues/new). One concrete observation is useful.
+[Share feedback on GitHub](https://github.com/rudrapatel7338-gif/env-pair-check/issues/1) or [report a reproducible bug](https://github.com/rudrapatel7338-gif/env-pair-check/issues/new). One concrete observation is useful.
 
 - Which demo or command did you use?
 - What did you expect to see, and what happened?

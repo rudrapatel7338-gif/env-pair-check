@@ -1,5 +1,7 @@
 # env-pair-check
 
+[**Try the live demo**](https://rudrapatel7338-gif.github.io/env-pair-check/) · [Give feedback on the demo](https://github.com/rudrapatel7338-gif/env-pair-check/issues/1)
+
 Check which environment keys an app needs **before deployment and during rollback**. Compare development, staging and production side by side, or check a pull request using templates alone. Runs locally with Node.js 22.12 or newer and zero installed dependencies.
 
 [Download main as ZIP](https://github.com/rudrapatel7338-gif/env-pair-check/archive/refs/heads/main.zip) · [Report a problem](https://github.com/rudrapatel7338-gif/env-pair-check/issues/new) · [Contribute](CONTRIBUTING.md)
@@ -8,7 +10,20 @@ Check which environment keys an app needs **before deployment and during rollbac
 
 Extract the ZIP and double-click **index.html**. Switch sample keys on and off to see when a deployment can pass while rollback fails. The three fictional scenarios run offline and require no credentials.
 
-[Try an inventory app migration](TRY_IT.md) · [Share feedback](https://github.com/rudrapatel7338-gif/env-pair-check/issues) · [See automated test runs](https://github.com/rudrapatel7338-gif/env-pair-check/actions/workflows/test.yml)
+[Try an inventory app migration](TRY_IT.md) · [Share feedback](https://github.com/rudrapatel7338-gif/env-pair-check/issues/1) · [See automated test runs](https://github.com/rudrapatel7338-gif/env-pair-check/actions/workflows/test.yml)
+
+## Install with npm from GitHub
+
+With Node.js 22.12+ and Git, install directly from this public repository in a project folder. This command uses the current main branch. For a repeatable install, replace main with a commit you reviewed and keep your lockfile.
+
+```sh
+npm install --save-dev github:rudrapatel7338-gif/env-pair-check#main
+npx env-pair-check --help
+npx env-pair-plan --help
+npx env-pair-matrix --help
+```
+
+For an offline install, run `npm pack` in a local copy of the checker. Then use `npm install --save-dev /path/to/env-pair-check-0.3.1.tgz` in your project. Both installation methods provide the three command names above. The examples below use the equivalent source files from the ZIP.
 
 ## Try a rollback check in 30 seconds
 

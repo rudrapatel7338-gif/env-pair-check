@@ -1,17 +1,48 @@
 {
   "name": "env-pair-check",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Compare .env files across environments with value-free CLI, JSON and offline HTML reports.",
-  "private": true,
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22.12.0" },
-  "bin": { "env-pair-check": "./check.js" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "env-pair-check": "./check.js",
+    "env-pair-plan": "./plan.js",
+    "env-pair-matrix": "./matrix.js"
+  },
   "scripts": {
     "test": "node --test",
     "check": "node check.js",
     "matrix": "node matrix.js --demo",
     "plan": "node plan.js --demo",
     "demo": "node check.js --demo"
-  }
+  },
+  "homepage": "https://rudrapatel7338-gif.github.io/env-pair-check/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rudrapatel7338-gif/env-pair-check.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rudrapatel7338-gif/env-pair-check/issues"
+  },
+  "keywords": [
+    "dotenv",
+    "environment-variables",
+    "cli",
+    "rollback",
+    "configuration"
+  ],
+  "files": [
+    "check.js",
+    "compare.js",
+    "matrix.js",
+    "plan.js",
+    "report.js",
+    "index.html",
+    "inventory-*.example",
+    "TRY_IT.md",
+    "CONTRIBUTING.md"
+  ]
 }
