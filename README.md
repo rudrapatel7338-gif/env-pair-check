@@ -4,6 +4,12 @@ Check which environment keys an app needs **before deployment and during rollbac
 
 [Download main as ZIP](https://github.com/rudrapatel7338-gif/env-pair-check/archive/refs/heads/main.zip) · [Report a problem](https://github.com/rudrapatel7338-gif/env-pair-check/issues/new) · [Contribute](CONTRIBUTING.md)
 
+## Try it without Node.js
+
+Extract the ZIP and double-click **index.html**. Switch sample keys on and off to see when a deployment can pass while rollback fails. The three fictional scenarios run offline and require no credentials.
+
+[Try an inventory app migration](TRY_IT.md) · [Share feedback](https://github.com/rudrapatel7338-gif/env-pair-check/issues) · [See automated test runs](https://github.com/rudrapatel7338-gif/env-pair-check/actions/workflows/test.yml)
+
 ## Try a rollback check in 30 seconds
 
 Extract the ZIP and open a terminal in the directory containing plan.js.

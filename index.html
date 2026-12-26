@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Try three configuration changes. See which keys keep a deployment and its rollback working. No install or credentials needed.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Will a rollback work? · env-pair-check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#182a27;font:16px/1.48 system-ui,-apple-system,sans-serif}
+:root{--pine:#103c34;--ink:#162b27;--muted:#50635d;--rule:#dce3dc;--green:#087352}
+a{color:var(--green);font-weight:650;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+button,select{font:inherit;color:inherit;cursor:pointer}button{background:none;border:0}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #4181d6;outline-offset:4px}
+.wrap{width:min(1100px,92%);margin:auto}header,nav,.logo,.row,.cell,.toolbar,.foot,.eyebrow,.live,.links{display:flex;align-items:center}
+header,.row,.toolbar,.foot{justify-content:space-between;gap:16px}header{padding:24px 0;border-bottom:1px solid var(--rule)}
+.logo{font:700 18px ui-monospace,monospace;gap:11px;letter-spacing:-.65px}
+.logo span{display:grid;place-items:center;width:36px;height:36px;color:#cbf289;background:var(--pine);border-radius:11px}
+nav,.links{gap:22px;font-size:14px}nav a{color:var(--ink);text-decoration:none}nav a:hover{text-decoration:underline}
+.intro{padding:39px 0 26px}.eyebrow,.live,.label{font:700 11px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.4px}
+.eyebrow{color:#246249;gap:10px}.eyebrow:before{content:"";width:22px;height:2px;background:#278862}
+h1{font-size:clamp(36px,5vw,60px);line-height:1.08;letter-spacing:-.05em;margin:11px 0 12px;font-weight:740}
+h2{font-size:21px;letter-spacing:-.035em;margin:0}p{margin:0;color:var(--muted)}.intro p{font-size:17px}
+.toolbar{margin-bottom:18px;justify-content:flex-start}.toolbar label{font-weight:620;font-size:14px}
+select{border:1px solid #bbc9c0;border-radius:9px;padding:9px 12px;font-weight:600;background:white;font-size:14px;max-width:100%}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}.panel{padding:26px 28px;border:1px solid var(--rule);border-radius:20px;background:white;min-width:0}
+.reset{font-size:14px;color:#22634e;font-weight:640;padding:5px}.help{font-size:14px;min-height:47px;margin:7px 0 12px}
+.key{width:100%;text-align:left;padding:13px 0;border-top:1px solid #e4e9e4;gap:8px}.key:hover code{color:var(--green)}
+.key code{font-size:15px;font-weight:700;overflow-wrap:anywhere}.key small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.switch{width:44px;flex:0 0 44px;height:25px;border-radius:20px;background:#abb7b2;padding:4px}
+.switch:after{content:"";display:block;width:17px;height:17px;background:white;border-radius:50%;box-shadow:0 1px 3px #11372a44;transition:transform .14s}
+[aria-checked=true] .switch{background:#087253}[aria-checked=true] .switch:after{transform:translateX(19px)}
+.live{gap:7px;color:#c6ebd8}.live:before{content:"";width:7px;height:7px;border-radius:50%;background:#bcf186}
+.dark{background:#103b33;color:white;border-color:#103b33;display:flex;flex-direction:column}
+.dark p{color:#d0e2d9}.dark .row{gap:6px;flex-wrap:wrap}.status{padding:19px 0;border-bottom:1px solid #386056}
+.status h2{font-size:18px}.status p{font:14px/1.6 ui-monospace,monospace;margin-top:6px;overflow-wrap:anywhere}
+.pill{background:#235945;color:#cff69f;font-weight:680;font-size:13px;border-radius:25px;padding:4px 11px}
+.pill.warn{color:#ffd4b3;background:#684134}.dark .hint{font-size:14px;padding:18px 0;flex:1}
+.primary{color:var(--pine);font-weight:700;font-size:15px;background:#c3f189;padding:13px 16px;border-radius:10px;width:100%}.primary:hover{background:#dbffac}
+.foot{margin:23px 0;padding:0 2px;flex-wrap:wrap}.foot p{font-size:13px}
+details{background:#edf1ea;padding:16px 20px;border-radius:12px;margin-bottom:24px}summary{cursor:pointer;font-weight:650;font-size:15px}
+details p{margin:12px 0 6px;font-size:14px}pre{font:14px/1.6 monospace;overflow:auto;background:white;padding:12px;border-radius:7px}
+.community{border-top:1px solid var(--rule);padding:25px 0 42px;flex-wrap:wrap}.community p{margin-top:5px;font-size:15px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.panel{padding:20px}.help{min-height:0}.intro{padding:25px 0 21px}.logo{font-size:15px}.logo span{width:31px;height:31px}nav{gap:10px;font-size:13px}header{padding:16px 0}nav a:first-child{display:none}.toolbar{gap:10px;flex-wrap:wrap}.key code{font-size:14px}.links{flex-wrap:wrap;gap:12px}.intro p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.switch:after{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><span aria-hidden="true">&gt;_</span>env-pair-check</div>
+<nav><a href="#guide">Run locally</a><a href="https://github.com/rudrapatel7338-gif/env-pair-check">GitHub ↗</a></nav></header>
+<main>
+<div class="intro"><div class="eyebrow">Interactive demo</div>
+<h1>Will a rollback work?</h1>
+<p>Switch sample keys on or off. See what the new app needs and what the old version still relies on.</p></div>
+<div class="toolbar"><label for="case">Scenario</label><select id="case">
+<option value="queue">Rename a queue</option>
+<option value="login">Add a login service</option>
+<option value="database">Move a database</option>
+</select></div>
+<div class="grid">
+<section class="panel"><div class="row"><h2>Available keys</h2><button id="reset" class="reset">↺ Reset</button></div>
+<p class="help" id="story"></p>
+<div id="keys"></div></section>
+<section class="panel dark"><div class="live">Live check</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="status"><div class="row"><h2>Deploy new version</h2><span class="pill" id="deploy"></span></div><p id="deployDetail"></p></div>
+<div class="status"><div class="row"><h2>Roll back to previous</h2><span class="pill" id="rollback"></span></div><p id="rollbackDetail"></p></div>
+</div><p class="hint" id="hint"></p><button class="primary" id="fix">Restore missing keys</button>
+</section></div>
+<noscript>Enable JavaScript to try the switches or use the command-line example below.</noscript>
+<div class="foot"><p>Fictional keys only. No file uploads, credentials or installations.</p><p>Checks key presence only. It cannot test a live service.</p></div>
+<details id="guide"><summary>Run this check on your own project</summary>
+<p><a href="https://github.com/rudrapatel7338-gif/env-pair-check/archive/refs/heads/main.zip">Download the source</a>, extract it and open a terminal in the project folder. Use Node.js 22.12 or newer.</p>
+<pre>node plan.js --demo
+node plan.js before.example after.example .env</pre>
+<p>The first command demonstrates a missing rollback key and exits with status 1. The second needs your own previous template, proposed template and local configuration. Keep real credentials on your machine.</p>
+</details>
+<div class="community row"><div><h2>What would you check next?</h2><p>Tell us which scenario you tried and what was unclear. Use invented keys only.</p></div>
+<div class="links"><a id="feedback" href="https://github.com/rudrapatel7338-gif/env-pair-check/issues">Share feedback ↗</a><a href="https://github.com/rudrapatel7338-gif/env-pair-check/blob/main/CONTRIBUTING.md">Contribute ↗</a></div></div>
+</main>
+</div>
+<script>
+const scenarios = {
+  queue: {
+    story: 'The worker now reads NEW_QUEUE. The old worker still expects OLD_QUEUE during a rollback.',
+    old: ['PORT', 'OLD_QUEUE'], next: ['PORT', 'NEW_QUEUE'], start: ['PORT', 'NEW_QUEUE']
+  },
+  login: {
+    story: 'A new login service needs a callback URL. The current app only needs the original two keys.',
+    old: ['CLIENT_URL', 'SESSION_KEY'], next: ['CLIENT_URL', 'SESSION_KEY', 'CALLBACK_URL'], start: ['CLIENT_URL', 'SESSION_KEY']
+  },
+  database: {
+    story: 'Two app versions use different database addresses. Both require the shared connection limit.',
+    old: ['DB_LIMIT', 'PRIMARY_DB'], next: ['DB_LIMIT', 'CLUSTER_DB'], start: ['PRIMARY_DB', 'CLUSTER_DB']
+  }
+};
+function evaluateKeys(scenario, available) {
+  const missing = keys => keys.filter(key => !available.has(key)).sort();
+  return { deploy: missing(scenario.next), rollback: missing(scenario.old) };
+}
+const byId = id => document.getElementById(id);
+const selector = byId('case');
+let active, available, buttons;
+function load() {
+  active = scenarios[selector.value];
+  available = new Set(active.start);
+  buttons = new Map();
+  const group = byId('keys');
+  group.replaceChildren();
+  for (const key of new Set([...active.old, ...active.next])) {
+    const button = document.createElement('button');
+    button.className = 'row key';
+    button.setAttribute('role', 'switch');
+    const info = document.createElement('span');
+    const label = document.createElement('code');
+    label.textContent = key;
+    const description = document.createElement('small');
+    description.textContent = active.old.includes(key)
+      ? active.next.includes(key) ? 'Both versions' : 'Previous version only'
+      : 'New version only';
+    info.append(label, description);
+    const handle = document.createElement('span');
+    handle.className = 'switch';
+    button.append(info, handle);
+    button.addEventListener('click', () => {
+      if (available.has(key)) available.delete(key);
+      else available.add(key);
+      render();
+    });
+    buttons.set(key, button);
+    group.append(button);
+  }
+  byId('story').textContent = active.story;
+  render();
+}
+function render() {
+  for (const [key, button] of buttons) button.setAttribute('aria-checked', String(available.has(key)));
+  const result = evaluateKeys(active, available);
+  for (const [id, missing] of Object.entries(result)) {
+    byId(id).textContent = missing.length ? 'Missing keys' : 'Keys ready';
+    byId(id).className = missing.length ? 'pill warn' : 'pill';
+    byId(id + 'Detail').textContent = missing.length ? missing.join(', ') : 'All required keys present';
+  }
+  const count = new Set([...result.deploy, ...result.rollback]).size;
+  byId('hint').textContent = count
+    ? result.rollback.length && !result.deploy.length
+      ? 'The new version has its keys, but rolling back would fail the key check. Keep the old keys until the rollback window closes.'
+      : 'Restore the missing keys to cover both versions. One shared key may affect both checks.'
+    : 'Both versions have the keys they need. Keep them available while the previous version is still in use.';
+  byId('fix').textContent = count ? 'Restore ' + count + ' missing ' + (count === 1 ? 'key' : 'keys') : 'Try next scenario →';
+}
+byId('fix').addEventListener('click', () => {
+  if (available.size === buttons.size) {
+    selector.selectedIndex = (selector.selectedIndex + 1) % selector.options.length;
+    load();
+  } else {
+    available = new Set(buttons.keys());
+    render();
+  }
+});
+selector.addEventListener('change', load);
+byId('reset').addEventListener('click', load);
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+PORT=3000
+STOCK_URL=https://stock.example.invalid
+STOCK_READ_URL=https://read.example.invalid
