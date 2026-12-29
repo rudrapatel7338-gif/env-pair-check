@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Fix the template · Env Pair Check</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--bg:#f4f7f5;--card:white;--ink:#14352e;--muted:#526b65;--line:#d6e1db;--accent:#07654e;--wash:#e3f1e9;--wrong:#973d26}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1a17;--card:#152722;--ink:#f3faf6;--muted:#adc8bb;--line:#375247;--accent:#b1edac;--wash:#213e32;--wrong:#ffbf9e}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main,nav{width:min(92%,890px);margin:auto}header{border-bottom:1px solid var(--line);background:var(--card)}
+nav,.row,.links,.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+nav,.row{justify-content:space-between}nav{min-height:72px;padding:14px 0}
+a{color:var(--accent);font-size:14px;font-weight:650;text-underline-offset:4px}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px monospace;text-decoration:none;color:var(--ink)}
+.brand b{border-radius:9px;padding:8px;background:#103c34;color:#c4f390}
+h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.7px;line-height:1.1;margin:0 0 10px}
+h2{font-size:19px;letter-spacing:-.4px;margin:0 0 12px}p{margin:0;color:var(--muted)}
+.intro{padding:36px 0 23px}
+button,.tabs a,.next{font:650 14px system-ui;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:11px 15px;text-decoration:none}
+button:hover,.tabs a:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid #339cec;outline-offset:3px}
+.tabs a[aria-current],.next{background:#09624e;color:#fff;border-color:transparent}
+.tabs{gap:6px}#progress{color:var(--accent);font-size:14px;font-weight:650}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:14px 0 22px;overflow:hidden}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;color:#effcf4;background:#103c34}
+.grid div{padding:23px;min-width:0}.grid div+div{border-left:1px solid #346158}
+.grid span{font:650 13px monospace;color:#b9e89b}pre{font:14px/1.8 monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}
+.inner{padding:22px}.links button{font:600 14px monospace}
+button[aria-pressed=true]{background:var(--wash);color:var(--accent);border-color:var(--accent)}
+button:disabled{cursor:default}button:disabled:not([aria-pressed=true]){opacity:.6}
+#message{font-size:15px;flex:1 1 300px}#message[data-state=miss]{color:var(--wrong)}
+.result{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+aside{margin:22px 0 40px}aside p{font-size:14px;margin-bottom:14px}
+#share{font:600 14px system-ui;background:transparent;color:var(--accent);padding:8px 12px}#url{overflow-wrap:anywhere;font-size:14px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.grid div+div{border:0;border-top:1px solid #346158}.grid div,.inner{padding:16px}.intro{padding:24px 0 18px}pre{font-size:13px}.tabs a{font-size:13px;padding:10px}.links{gap:8px}.links button{flex:1;padding:11px}.brand{font-size:15px}nav .links a:last-child{display:none}}
+</style>
+</head>
+<body>
+<header><nav><a class="brand" href="scan.html"><b>&gt;_</b>env-pair-check</a><div class="links"><a href="scan.html">Scan your project</a><a href="https://github.com/rudrapatel7338-gif/env-pair-check">GitHub</a></div></nav></header>
+<main>
+<div class="intro"><h1>Fix the missing key</h1><p>A teammate just cloned your app. Can you spot the setting missing from their setup guide?</p></div>
+<div class="row"><div class="tabs" id="tabs" aria-label="Examples"></div><span id="progress"></span></div>
+<section class="panel" aria-label="Template exercise">
+<div class="grid"><div><span id="file">Source</span><pre id="source"></pre></div><div><span>.env.example</span><pre id="template"></pre></div></div>
+<div class="inner"><h2>Which line would you add?</h2><div id="choices" class="links"></div>
+<div class="row result"><p id="message" role="status">Loading the scanner…</p><a id="next" class="next" hidden></a></div></div>
+</section>
+<div class="row"><a href="scan.html">Check your own .env.example →</a><button id="share" hidden>Copy challenge link</button></div>
+<p id="url" role="status"></p>
+<aside><h2>What would make this useful in your app?</h2>
+<p>Tell us which example you tried and which line was confusing. Use invented names only. Keep private code and settings out of public comments.</p>
+<div class="links"><a href="https://github.com/rudrapatel7338-gif/env-pair-check/issues/1">Comment on GitHub</a>
+<a href="https://github.com/rudrapatel7338-gif/env-pair-check/blob/main/CONTRIBUTING.md#add-a-challenge">Add a challenge</a></div></aside>
+</main>
+<script type="module">
+const $ = id=>document.getElementById(id);
+try {
+  const { challenges } = await import('./challenges.js');
+  const { createScan } = await import('./scanner.js');
+  const done = new Set();
+  for (const c of challenges) {
+    const link = document.createElement('a');
+    link.href = '#'+c.id; link.textContent = c.label;
+    $('tabs').append(link);
+  }
+  function render() {
+    const c = challenges.find(x=>'#'+x.id===location.hash) || challenges[0];
+    const scan = createScan();
+    scan.add(c.path,c.source);
+    const solved = done.has(c.id);
+    for (const link of $('tabs').children) {
+      if (link.hash==='#'+c.id) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    $('progress').textContent = done.size+' of '+challenges.length+' solved';
+    $('file').textContent = c.path;
+    $('source').textContent = c.source;
+    $('template').textContent = c.template;
+    $('choices').replaceChildren();
+    $('message').dataset.state='';
+    $('message').textContent = solved ? 'Correct. '+c.explanation : 'Choose a line to run the real scanner on this example.';
+    for (const key of c.choices) {
+      const line = key+'=';
+      const proposed = c.template+line+'\n';
+      const correct = scan.finish(proposed,true).ok;
+      const b = document.createElement('button');
+      b.textContent=line;
+      if (solved && correct) {
+        $('template').textContent = proposed;
+        b.setAttribute('aria-pressed','true');
+      }
+      b.disabled=solved;
+      b.onclick=()=>{
+        if (!correct) {
+          $('message').dataset.state='miss';
+          $('message').textContent='That still leaves a key undocumented. '+c.hint;
+          return;
+        }
+        done.add(c.id); render(); $('next').focus();
+      };
+      $('choices').append(b);
+    }
+    const next = challenges.find(x=>!done.has(x.id));
+    $('next').hidden=!solved;
+    $('next').textContent = next ? 'Try '+next.label+' →' : 'Scan a folder →';
+    $('next').href = next ? '#'+next.id : 'scan.html';
+    $('share').hidden=false;
+    $('url').textContent='';
+    $('share').onclick=async()=>{
+      const url='https://rudrapatel7338-gif.github.io/env-pair-check/try.html#'+c.id;
+      try { await navigator.clipboard.writeText(url); $('url').textContent='Challenge link copied.'; }
+      catch { $('url').textContent=url; }
+    };
+  }
+  addEventListener('hashchange',render);
+  render();
+} catch { $('message').textContent='Could not load the scanner. Open the hosted example on GitHub Pages or serve this directory over HTTP.'; }
+</script>
+</body>
+</html>

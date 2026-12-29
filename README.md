@@ -1,12 +1,34 @@
 # env-pair-check
 
-[**Open the scanner**](https://rudrapatel7338-gif.github.io/env-pair-check/scan.html) · [Rollback demo](https://rudrapatel7338-gif.github.io/env-pair-check/) · [Give feedback on the demo](https://github.com/rudrapatel7338-gif/env-pair-check/issues/1)
+[**Try a 30-second challenge**](https://rudrapatel7338-gif.github.io/env-pair-check/try.html) · [Open the scanner](https://rudrapatel7338-gif.github.io/env-pair-check/scan.html) · [Rollback demo](https://rudrapatel7338-gif.github.io/env-pair-check/) · [Share feedback](https://github.com/rudrapatel7338-gif/env-pair-check/issues/1)
 
-Find environment keys in JavaScript and TypeScript, build a blank .env.example and check which settings are missing. Compare environments and catch rollback problems before deploying. The CLI needs Node.js 22.12 or newer. The parser is bundled, so extracting the source ZIP is enough.
+Your app reads `process.env.REDIS_URL`. Will a teammate cloning the repo know to set it? Check your JavaScript or TypeScript against `.env.example`, find missing names and generate a blank template. The browser handles files locally. The CLI requires Node.js 22.12+.
 
-[Download main as ZIP](https://github.com/rudrapatel7338-gif/env-pair-check/archive/refs/heads/main.zip) · [Report a problem](https://github.com/rudrapatel7338-gif/env-pair-check/issues/new) · [Contribute](CONTRIBUTING.md)
+| Start here | What to do |
+| --- | --- |
+| Just exploring | Fix a missing setting in [Express](https://rudrapatel7338-gif.github.io/env-pair-check/try.html#express), [Vite + React](https://rudrapatel7338-gif.github.io/env-pair-check/try.html#vite) or [Next.js](https://rudrapatel7338-gif.github.io/env-pair-check/try.html#next). No login, downloads or project files needed. |
+| Checking an app | [Scan a folder](https://rudrapatel7338-gif.github.io/env-pair-check/scan.html) and choose **Check .env.example**. Empty assignments count as documented. **Compare .env** checks whether values are filled. |
+| First contribution | [Add a challenge](CONTRIBUTING.md#add-a-challenge) by editing one file, or [tell us](https://github.com/rudrapatel7338-gif/env-pair-check/issues/1) which example was confusing and what you expected. Use invented data only. |
 
-## New in v0.4.0 · Scan a project
+## Check a template before merging
+
+After [installing from GitHub](#install-with-npm-from-github), run the command that matches your layout. It reads source and the template, without requiring a local .env or running your project.
+
+```sh
+npx env-pair-check docs
+npx env-pair-check docs src --template .env.example
+npx env-pair-check docs server --json
+```
+
+The default template is `.env.example` in the scanned folder. An explicit path is relative to the working directory. Check frontend and server separately when they have different templates. If the report says `MISSING  REDIS_URL=  (server/cache.js:2)`, add `REDIS_URL=` to the example, then rerun the check.
+
+- Exit 0 means every detected key has an entry. Blank values and extra template names are allowed. Fallback keys are included. Public-prefix warnings are informational in this mode and appear in JSON.
+- Exit 1 means missing names, invalid or duplicate lines, a partial scan or no detected keys. Exit 2 means invalid arguments or a read error. Dynamic references can be missed.
+- Reports include key names and file paths. Keep sensitive details out of logs.
+
+[Download source ZIP](https://github.com/rudrapatel7338-gif/env-pair-check/archive/refs/heads/main.zip) · [Report a problem](https://github.com/rudrapatel7338-gif/env-pair-check/issues/new) · [Contribute](CONTRIBUTING.md)
+
+## Scan a project
 
 [Try the browser scanner](https://rudrapatel7338-gif.github.io/env-pair-check/scan.html). Start with fictional data, or choose **Scan folder** and select a small app. Choose **Compare .env** separately to check your settings. Select **Get .env.example** to review, copy or download blank assignments. The app runs locally in the browser. It never sends selected files to a server. For sensitive projects, use the CLI on a trusted local checkout.
 
@@ -54,7 +76,7 @@ npx env-pair-plan --help
 npx env-pair-matrix --help
 ```
 
-For an offline install, run `npm pack` in a local copy of the checker. Then use `npm install --save-dev /path/to/env-pair-check-0.4.0.tgz` in your project. Both installation methods provide the three command names above. The examples below use the equivalent source files from the ZIP.
+For an offline install, run `npm pack` in a local copy of the checker. Then use `npm install --save-dev /path/to/env-pair-check-0.5.0.tgz` in your project. Both installation methods provide the three command names above. The examples below use the equivalent source files from the ZIP.
 
 ## Try a rollback check in 30 seconds
 

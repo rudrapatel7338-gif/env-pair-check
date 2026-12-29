@@ -1,5 +1,16 @@
 # Contributing to env-pair-check
 
+## Add a challenge
+
+[Play one example](https://rudrapatel7338-gif.github.io/env-pair-check/try.html), then append an object to [challenges.js](challenges.js). A useful first contribution is a small fictional example that teaches one new pattern, such as a background worker reading a queue name with a fallback.
+
+1. Copy an existing example. Choose a unique lowercase ID, a short label and a realistic JS or TS filename.
+2. Write a few lines of fictional source. Leave exactly one key out of the template and end the template with a newline. Include three distinct choices and a hint that helps someone read the code.
+3. Run `node --test scanner.test.js`. The scanner checks every choice and requires exactly one correct fix.
+4. From the repository root, run `python -m http.server 8000 --bind 127.0.0.1` and open [the local exercise](http://127.0.0.1:8000/try.html). Try one wrong answer, then the correct one. Describe the lesson and your checks in the pull request.
+
+Prefer giving feedback? [Leave one sentence](https://github.com/rudrapatel7338-gif/env-pair-check/issues/1) like “I tried the Vite exercise and expected the hint to explain DEV.” Only describe what you actually tried. Never include project code, private URLs, keys or logs.
+
 ## Try a change locally
 
 1. Start from the latest main branch with Node.js 22.12 or newer.

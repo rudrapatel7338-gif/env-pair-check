@@ -3,14 +3,17 @@ import { join, resolve } from 'node:path';
 import { createScan, example, ignored, limits, sourceFile, templateFor } from './scanner.js';
 
 const help = `env-pair-check scan [folder] [--env file] [--json | --html] [--demo]
+env-pair-check docs [folder] [--template file] [--json]
 env-pair-check generate [folder] [--write] [--demo]
 
 Scan JS, JSX, TS and TSX without running them. --env paths are relative to the
 current working directory. The default is .env in the selected folder.
+Docs checks key names against .env.example, accepting empty assignments.
+--template is relative to the current working directory.
 Generate previews a blank template. --write creates a new .env.example and
 never replaces an existing file. Generation does not read any .env values.`;
 
-function scanTree(root, envPath, generation) {
+function scanTree(root, envPath, generation, docs) {
   if (!lstatSync(root).isDirectory()) throw Error();
   const scan = createScan();
   let count = 0, bytes = 0, stopped = false, examined = 0;
@@ -40,16 +43,16 @@ function scanTree(root, envPath, generation) {
   walk(root);
   let env;
   if (!generation) {
-    const path = envPath ? resolve(envPath) : join(root,'.env');
+    const path = envPath ? resolve(envPath) : join(root,docs ? '.env.example' : '.env');
     try {
       const stat = lstatSync(path);
       if (!stat.isFile() || stat.size > limits.bytes) throw Error();
       env = readFileSync(path,'utf8');
     } catch (err) {
-      if (envPath || err.code !== 'ENOENT') throw err;
+      if (docs || envPath || err.code !== 'ENOENT') throw err;
     }
   }
-  return scan.finish(env);
+  return scan.finish(env,docs);
 }
 
 export function renderSnapshot(result) {
@@ -60,12 +63,22 @@ export function renderSnapshot(result) {
 
 function warnings(result) {
   const messages = result.notes.map(n=>n.file + (n.line ? ':'+n.line : '') + ' — ' + n.reason);
-  for (const item of result.issues) messages.push('.env line ' + item.line + ' — ' + item.type);
+  for (const item of result.issues) messages.push((result.mode==='docs'?'Template':'.env')+' line ' + item.line + ' — ' + item.type);
   if (!result.total) messages.push('No static environment keys found.');
   return messages;
 }
 
 function textReport(result) {
+  if (result.mode === 'docs') {
+    const lines = [result.ready + '/' + result.total + ' detected keys documented'];
+    for (const entry of result.entries) {
+      if (entry.status === 'missing') {
+        const first = entry.locations[0];
+        lines.push('MISSING  ' + entry.key + '=  (' + first.file + ':' + first.line + ')');
+      }
+    }
+    return [...lines,...warnings(result)].join('\n');
+  }
   const lines = ['Key coverage  ' + (result.score === null ? 'N/A' : result.score + '%') +
     '  (' + result.ready + '/' + result.total + ' set)  ·  ' + result.files + ' source files'];
   if (!result.hasEnv) lines.push('No .env found. Local values were treated as absent.');
@@ -78,6 +91,7 @@ function textReport(result) {
 }
 
 export function runScan(mode,args) {
+  const docs = mode === 'docs';
   const generate = mode === 'generate';
   const json = args.includes('--json');
   function error(message) {
@@ -87,11 +101,11 @@ export function runScan(mode,args) {
   }
   if (args.includes('--help') || args.includes('-h')) { console.log(help); return 0; }
   const demo = args.includes('--demo'), html = args.includes('--html'), write = args.includes('--write');
-  const allowed = generate ? ['--demo','--write'] : ['--demo','--html','--json'];
+  const allowed = docs ? ['--json'] : generate ? ['--demo','--write'] : ['--demo','--html','--json'];
   let folder, env;
   for (let i=0;i<args.length;i++) {
     const arg = args[i];
-    if (arg === '--env' && !generate && !env && args[i+1] && !args[i+1].startsWith('-')) env = args[++i];
+    if (arg === (docs ? '--template' : '--env') && !generate && !env && args[i+1] && !args[i+1].startsWith('-')) env = args[++i];
     else if (allowed.includes(arg)) continue;
     else if (arg.startsWith('-') || folder || !arg) return error('Invalid arguments. Try --help.');
     else folder = arg;
@@ -99,8 +113,8 @@ export function runScan(mode,args) {
   if ((demo && (write || folder || env)) || (html && json)) return error('Incompatible options. Try --help.');
   const root = resolve(folder || '.');
   let result;
-  try { result = demo ? example() : scanTree(root,env,generate); }
-  catch { return error('Cannot read the source folder or environment file. Check paths, permissions and the 1 MiB limit.'); }
+  try { result = demo ? example() : scanTree(root,env,generate,docs); }
+  catch { return error(docs ? 'Cannot read the source folder or template. Provide .env.example or use --template file (up to 1 MiB).' : 'Cannot read the source folder or environment file. Check paths, permissions and the 1 MiB limit.'); }
   if (generate) {
     for (const message of warnings(result)) console.error(message);
     const template = templateFor(result);

@@ -82,20 +82,20 @@ export function createScan() {
       if (last?.file !== file || last?.line !== line) row.locations.push({file,line});
     }
   }
-  function finish(envText) {
+  function finish(envText, documentation = false) {
     const env = parse(envText ?? '', 'env');
     const issues = env.issues.map(({type,line})=>({ type,line }));
     const entries = [...keys.values()].sort((a,b)=>a.key.localeCompare(b.key)).map(row => {
       const setting = env.keys.get(row.key);
-      const status = !setting ? 'missing' : setting.empty ? 'blank' : 'set';
+      const status = !setting ? 'missing' : documentation ? 'documented' : setting.empty ? 'blank' : 'set';
       return {...row,status};
     });
-    const ready = entries.filter(e=>e.status === 'set').length;
+    const ready = entries.filter(e=>e.status === (documentation ? 'documented' : 'set')).length;
     const total = entries.length;
     const complete = !notes.length && !issues.length && files > 0;
     const score = total && !issues.length ? Math.round(100*ready/total) : null;
-    const ok = complete && total > 0 && ready === total && !entries.some(e=>e.review);
-    return {ok, files, total, ready, score, complete, hasEnv:envText !== undefined, entries, notes, issues};
+    const ok = complete && total > 0 && ready === total && (documentation || !entries.some(e=>e.review));
+    return {...(documentation ? {mode:'docs'} : {}), ok, files, total, ready, score, complete, hasEnv:envText !== undefined, entries, notes, issues};
   }
   return {add, skip, finish};
 }

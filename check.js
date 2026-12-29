@@ -5,6 +5,7 @@ import { compare } from './compare.js';
 const usage = `Usage: node check.js [--strict] [--json] [template local]
        node check.js --demo [--json]
        node check.js scan [folder] [--env file] [--json | --html] [--demo]
+       node check.js docs [folder] [--template file] [--json]
        node check.js generate [folder] [--write] [--demo]
 Defaults: .env.example and .env
 --strict  Report local keys absent from the template
@@ -50,7 +51,7 @@ function run(args) {
 }
 
 const [command, ...rest] = process.argv.slice(2);
-if (command === 'scan' || command === 'generate') {
+if (['scan','generate','docs'].includes(command)) {
   const { runScan } = await import('./scan-cli.js');
   process.exitCode = runScan(command,rest);
 } else {

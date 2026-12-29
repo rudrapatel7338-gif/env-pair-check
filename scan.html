@@ -60,6 +60,8 @@ dialog::backdrop{background:#061c19a6}dialog p{font-size:14px;margin:10px 0}pre{
 .toolbar{padding:14px}.filters{width:100%}.filters button{flex:1;padding:6px 4px}input{width:100%}thead{display:none}
 table,tbody{display:block}tbody tr{display:grid;grid-template-columns:1fr auto;gap:5px 10px;border-top:1px solid var(--line);padding:14px 16px;align-items:center}
 tbody th:first-child,tbody td{width:auto;padding:0;border:none}tbody td:nth-child(n+3){grid-column:1/-1}.card .foot{padding:12px 16px}}
+.documented{background:var(--light);color:var(--ok)}.side button{white-space:normal}
+@media(max-width:720px){.side{gap:6px}.side button{font-size:13px;padding:8px}.side .link{padding:4px}}
 </style>
 </head>
 <body>
@@ -70,17 +72,17 @@ tbody th:first-child,tbody td{width:auto;padding:0;border:none}tbody td:nth-chil
 <button id="preview" class="primary" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Get .env.example</button></div></div>
 <div class="banner">
 <div class="side"><span class="tag" id="mode">Loading</span><span id="caption">Preparing the scanner…</span></div>
-<div class="side"><button class="link" id="reset" hidden>Reset demo</button><button id="env" hidden>Compare .env</button></div>
+<div class="side"><a id="challenge" hidden href="try.html">Try a challenge →</a><button class="link" id="reset" hidden>Reset demo</button><button id="templateCheck" hidden>Check .env.example</button><button id="env" hidden>Compare .env</button></div>
 </div>
-<input type="file" id="folder" webkitdirectory multiple hidden><input type="file" id="envfile" hidden>
+<input type="file" id="folder" webkitdirectory multiple hidden><input type="file" id="envfile" hidden><input type="file" id="templateFile" hidden>
 <div id="notice" role="status"></div>
 <section class="summary" aria-label="Key coverage">
 <div class="score"><div class="ring" id="ring"><strong id="score">—</strong></div>
-<div><h2>Key coverage</h2><p id="coverage">Waiting for input</p><p id="files"></p></div></div>
+<div><h2 id="metric">Key coverage</h2><p id="coverage">Waiting for input</p><p id="files"></p></div></div>
 <div class="kpis">
-<div><small><span class="dot" style="color:#b8ed8d"></span>Set</small><b id="set">—</b></div>
+<div><small><span class="dot" style="color:#b8ed8d"></span><span id="setLabel">Set</span></small><b id="set">—</b></div>
 <div><small><span class="dot" style="color:#ff9e97"></span>Missing</small><b id="missing">—</b></div>
-<div><small><span class="dot" style="color:#ffcd80"></span>Blank</small><b id="blank">—</b></div>
+<div id="blankStat"><small><span class="dot" style="color:#ffcd80"></span>Blank</small><b id="blank">—</b></div>
 <div><small><span class="dot" style="color:#acd6ff"></span>Review</small><b id="review">—</b></div>
 </div>
 </section>
@@ -90,7 +92,7 @@ tbody th:first-child,tbody td{width:auto;padding:0;border:none}tbody td:nth-chil
 <input type="search" id="search" placeholder="Search keys or paths" aria-label="Search keys or paths"></div></div>
 <table><thead><tr><th>Key</th><th>Status</th><th>Source</th><th>Notes</th></tr></thead><tbody id="rows"></tbody></table>
 <p id="empty" hidden>No matching keys. Try a different search or filter.</p>
-<div class="foot flex"><details><summary>How coverage works</summary><p class="hint">Coverage is the percentage of detected keys with nonblank values, including fallback expressions. Review flags are independent. They identify public prefixes paired with sensitive names, not confirmed exposure. No score is shown for malformed settings or zero keys.</p></details><button class="link" id="json">Download JSON</button></div>
+<div class="foot flex"><details><summary>How coverage works</summary><p class="hint">Template coverage counts documented names, including empty assignments. For .env files, coverage is the percentage of detected keys with nonblank values, including fallback expressions. Review flags are independent. They identify public prefixes paired with sensitive names, not confirmed exposure. No score is shown for malformed settings or zero keys.</p></details><button class="link" id="json">Download JSON</button></div>
 </section>
 <footer class="flex"><small id="privacy">Local processing only. No source code or configuration values are sent to a server.</small><a href="https://github.com/rudrapatel7338-gif/env-pair-check/issues/1">Share feedback</a></footer>
 </main>
@@ -115,7 +117,7 @@ function download(name,data,type) {
 function list() {
   const query = $('search').value.trim().toLowerCase();
   const items = report.entries.filter(r =>
-    (filter==='all' || r.review || (filter==='fix' && r.status!=='set')) &&
+    (filter==='all' || r.review || (filter==='fix' && (r.status==='missing' || r.status==='blank'))) &&
     (!query || r.key.toLowerCase().includes(query) || r.locations.some(l=>l.file.toLowerCase().includes(query))));
   const body = $('rows');
   body.replaceChildren();
@@ -137,7 +139,7 @@ function list() {
     const reason = el('td','');
     if (item.review) reason.append(el('span','Check public prefix','tag warn'));
     else if (item.fallback) reason.textContent = 'Fallback expression';
-    else reason.textContent = item.status==='blank' ? 'Supply a value' : item.status==='missing' ? 'Add to .env' : '—';
+    else reason.textContent = item.status==='blank' ? 'Supply a value' : item.status==='missing' ? (report.mode==='docs'?'Add to template':'Add to .env') : '—';
     row.append(name,cell,src,reason);
     body.append(row);
   }
@@ -148,14 +150,19 @@ function list() {
 function show(data,mode,caption) {
   report = data;
   say('mode',mode);say('caption',caption);
+  const docs = data.mode==='docs';
+  say('metric',docs?'Template coverage':'Key coverage');
+  say('setLabel',docs?'Listed':'Set');
+  $('blankStat').hidden=docs;
   const score = data.score;
   say('score',score === null ? 'N/A' : score+'%');
   $('ring').style.setProperty('--progress',(score ?? 0)+'%');
-  say('coverage',data.ready+' of '+data.total+' keys have a value');
+  say('coverage',data.ready+' of '+data.total+(docs?' keys documented':' keys have a value'));
   say('files',data.files+' source file'+(data.files===1?'':'s')+' checked');
   for (const status of ['set','missing','blank']) say(status,data.entries.filter(r=>r.status===status).length);
+  if (docs) say('set',data.ready);
   say('review',data.entries.filter(r=>r.review).length);
-  const notes = [...data.notes.map(n=>n.file+(n.line ? ':'+n.line : '')+' — '+n.reason),...data.issues.map(i=>'.env line '+i.line+' — '+i.type)];
+  const notes = [...data.notes.map(n=>n.file+(n.line ? ':'+n.line : '')+' — '+n.reason),...data.issues.map(i=>(docs?'Template':'.env')+' line '+i.line+' — '+i.type)];
   if (!data.hasEnv) notes.unshift('No environment file selected. All keys are treated as missing.');
   if (!data.total) notes.unshift('No static keys found. Try a folder containing JS, JSX, TS or TSX.');
   $('notes').hidden = !notes.length;
@@ -163,6 +170,8 @@ function show(data,mode,caption) {
   $('noteList').replaceChildren(...notes.slice(0,100).map(note=>el('li',note)));
   if (notes.length>100) $('noteList').append(el('li','See the JSON download for all notes.'));
   $('preview').disabled = !data.total;
+  $('challenge').hidden = !!project || !!snapshot;
+  $('templateCheck').hidden = !project;
   $('env').hidden = !project;
   $('reset').hidden = !project;
   $('search').value = ''; filter='all'; list();
@@ -186,9 +195,10 @@ function reset() {
   show(core.example(),'Demo project','Fictional settings · scan a project folder to try your own code.');
 }
 function busy(value){
-  for (const id of ['choose','reset','env']) $(id).disabled=value;
+  for (const id of ['choose','reset','env','templateCheck']) $(id).disabled=value;
 }
 $('choose').onclick=()=>$('folder').click();
+$('templateCheck').onclick=()=>$('templateFile').click();
 $('env').onclick=()=>$('envfile').click();
 $('reset').onclick=reset;
 $('folder').onchange=async e=>{
@@ -214,13 +224,16 @@ $('folder').onchange=async e=>{
   } catch {say('notice','Could not scan this folder. Try a smaller source directory.');}
   finally {busy(false);}
 };
-$('envfile').onchange=async e=>{
+$('envfile').onchange=$('templateFile').onchange=async e=>{
+  const docs = e.target.id==='templateFile';
   const file=e.target.files[0];e.target.value='';
   if (!file || !project) return;
   busy(true);
   try {
     if (file.size>core.limits.bytes) throw Error();
-    show(project.finish(await file.text()),'Local comparison','Source and settings checked in this browser.');
+    const data=project.finish(await file.text(),docs);
+    if (docs) show(data,'Template check','Blank assignments count as documented. Review flags are separate.');
+    else show(data,'Local comparison','Source and settings checked in this browser.');
     say('notice','');
   } catch {say('notice','Cannot read the configuration. Select a UTF-8 file under 1 MiB.');}
   finally {busy(false);}

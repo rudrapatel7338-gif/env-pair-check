@@ -147,3 +147,69 @@ test('explicit paths, bad flags and demo cannot write unexpectedly',t=>{
   }
   assert.doesNotMatch(templateFor(example()),/sample/);
 });
+
+import { challenges } from './challenges.js';
+
+test('challenges each have exactly one working fix using the real parser',()=>{
+  assert.equal(new Set(challenges.map(c=>c.id)).size,challenges.length);
+  for (const c of challenges) {
+    assert.match(c.id,/^[a-z0-9-]+$/);
+    assert.equal(c.choices.length,3);
+    assert.equal(new Set(c.choices).size,3);
+    assert.ok(c.template.endsWith('\n'));
+    const s=createScan();
+    s.add(c.path,c.source);
+    const start=s.finish(c.template,true);
+    assert.equal(start.complete,true);
+    assert.equal(start.total-start.ready,1);
+    assert.equal(c.choices.filter(k=>s.finish(c.template+k+'=\n',true).ok).length,1);
+  }
+});
+
+test('docs accepts blank and extra keys without loading the real .env',t=>{
+  const {put,run}=fixture(t);
+  put('app.ts','process.env.REQUIRED; process.env.PORT ?? 3000;');
+  put('.env','invalid real configuration');
+  put('.env.example','REQUIRED=\nPORT=\nEXTRA=unused\n');
+  assert.equal(run('docs').status,0);
+  const r=JSON.parse(run('docs','--json').stdout);
+  assert.equal(r.score,100);
+  assert.equal(r.mode,'docs');
+  assert.equal(r.entries[0].status,'documented');
+  assert.equal(run('scan','--env','.env.example').status,1);
+});
+
+test('docs reports missing names with locations and redacts defaults',t=>{
+  const {put,run}=fixture(t);
+  put('app.ts','process.env.PORT;\nprocess.env.ORDERS_DB;');
+  put('.env.example','PORT=DO_NOT_LOG');
+  const result=run('docs');
+  assert.equal(result.status,1);
+  assert.match(result.stdout,/ORDERS_DB=.*app.ts:2/);
+  assert.doesNotMatch(result.stdout+result.stderr+run('docs','--json').stdout,/DO_NOT_LOG/);
+});
+
+test('docs rejects incomplete, ambiguous or empty scans',t=>{
+  const {put,run}=fixture(t);
+  put('app.ts','process.env[name];process.env.DATA;');
+  put('.env.example','DATA=\n');
+  assert.equal(run('docs').status,1);
+  put('app.ts','process.env.DATA;');
+  for (const template of ['DATA=\nDATA=','DATA=\nbad input']) {
+    put('.env.example',template);
+    assert.equal(run('docs').status,1);
+  }
+  put('.env.example','DATA=');put('app.ts','const n=2;');
+  assert.equal(run('docs').status,1);
+});
+
+test('docs supports separate source and template paths, rejects invalid arguments',t=>{
+  const {put,run,cwd}=fixture(t);
+  mkdirSync(join(cwd,'src'));put('src/app.jsx','process.env.NEXT_PUBLIC_API_TOKEN;');
+  put('sample','NEXT_PUBLIC_API_TOKEN=');
+  const good=run('docs','src','--template','sample','--json');
+  assert.equal(good.status,0);
+  assert.equal(JSON.parse(good.stdout).entries[0].review,true);
+  for (const a of [[],['--env','sample'],['--template'],['--write'],['--demo'],['--html']])
+    assert.equal(run('docs',...a).status,2);
+});
