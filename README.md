@@ -12,7 +12,18 @@ Your app reads `process.env.REDIS_URL`. Will a teammate cloning the repo know to
 
 ## Check a template before merging
 
-After [installing from GitHub](#install-with-npm-from-github), run the command that matches your layout. It reads source and the template, without requiring a local .env or running your project.
+**GitHub Actions** · [View the workflow](env-template.yml) or [download the YAML](https://github.com/rudrapatel7338-gif/env-pair-check/raw/refs/heads/main/env-template.yml). In your project, save it as `.github/workflows/env-template.yml` and open a pull request. It checks out the app and a [pinned version of this checker](https://github.com/rudrapatel7338-gif/env-pair-check/commit/61be75450cefc615476c76182d87603d189c72f3) in separate folders. It uses read-only repository permissions and needs no app credentials or npm install. Only use this on projects where the variable names and paths can appear in CI logs.
+
+The default checks the repository root. For a project with separate server and frontend templates, replace the last step with this one.
+
+```yaml
+      - name: Check both templates
+        run: |
+          node checker/check.js docs app/server
+          node checker/check.js docs app/frontend
+```
+
+**Local use** · After [installing from GitHub](#install-with-npm-from-github), run the command that matches your layout. It reads source and the template, without requiring a local .env or running your project.
 
 ```sh
 npx env-pair-check docs

@@ -1,0 +1,27 @@
+name: Check environment template
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check-template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: rudrapatel7338-gif/env-pair-check
+          ref: 61be75450cefc615476c76182d87603d189c72f3
+          path: checker
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # For a monorepo, run one command per app, e.g. docs app/server
+      # For a separate source folder, use docs app/src --template app/.env.example
+      - name: Check documented keys
+        run: node checker/check.js docs app
