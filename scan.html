@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Environment scanner · Env Pair Check</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--bg:#f5f7f5;--card:#fff;--ink:#172e2b;--muted:#526b65;--line:#dce5e0;--accent:#07654e;--wash:#e9f2ee;--bad:#a23536;--badbg:#ffe8e7;--amber:#884a0b;--warm:#fff0d6;--ok:#0b694c;--light:#dff5ea;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1816;--card:#152421;--ink:#eaf6f1;--muted:#abc6bd;--line:#314540;--accent:#a9eeb6;--wash:#253e35;--bad:#ffbaba;--badbg:#502a2c;--amber:#ffd6a2;--warm:#4a341e;--ok:#94efc7;--light:#174536;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:1132px;width:92%;margin:auto}
+.flex,.brand,.nav,.actions,.filters,.counter,.score,.side,.toolbar,.kpis,.banner,.controls{display:flex;align-items:center;gap:12px}
+.flex,.toolbar,.banner{justify-content:space-between;flex-wrap:wrap}.nav,.controls,.actions{flex-wrap:wrap}
+header .flex{min-height:72px;padding:14px 0}
+.brand{font:bold 17px monospace;letter-spacing:-.6px}.brand b{background:#103c34;color:#c4f390;padding:8px;border-radius:10px}
+a{font-weight:630;text-underline-offset:4px;color:var(--accent)}.nav a{font-size:14px;color:var(--muted);text-decoration:none}.nav a:hover{text-decoration:underline}.nav{gap:22px}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,43px);line-height:1.15;letter-spacing:-1.7px;font-weight:730}h2{font-size:20px;letter-spacing:-.6px}
+p,small{color:var(--muted)}small{font-size:13px}.title{padding:34px 0 22px}.title p{margin-top:7px}
+button,input,select{color:inherit;font:inherit}
+button,input{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:10px 14px}
+button{cursor:pointer;font-weight:625;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+button:hover{border-color:var(--accent)}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #40a4df;outline-offset:3px}
+.primary{background:#0a6752;color:#fff;border-color:transparent}.primary:hover{background:#075744}.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.banner{padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px}.side{gap:9px;flex-wrap:wrap}
+.tag,.pill{font-weight:650;display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:6px;padding:4px 9px}
+.tag{background:var(--wash);color:var(--accent)}.link{background:none;border:0;padding:4px;color:var(--accent)}
+.summary{background:#103c34;color:#f5fff9;border-radius:18px;margin:15px 0;padding:26px 30px;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}
+.score{gap:22px}.ring{width:112px;height:112px;flex:0 0 112px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#c2ef8e var(--progress,0%),#355951 0)}
+.ring strong{display:grid;place-items:center;border-radius:50%;background:#103c34;width:94px;height:94px;font:bold 29px/1 sans-serif;letter-spacing:-1px}
+.summary h2{font-size:22px}.summary p,.summary small{color:#bed8cf;font-size:14px}.summary p{margin-top:5px}
+.kpis{justify-content:space-around;gap:0}.kpis div{border-left:1px solid #3a6259;padding:7px 12px 7px 22px;flex:1}.kpis b{font-size:28px;display:block;font-variant-numeric:tabular-nums}
+.kpis small{display:flex;gap:7px;align-items:center;white-space:nowrap}
+.dot,.pill:before{width:7px;height:7px;border-radius:50%;display:inline-block;background:currentColor;content:''}
+.set{background:var(--light);color:var(--ok)}.missing{background:var(--badbg);color:var(--bad)}.blank,.warn{background:var(--warm);color:var(--amber)}
+.card{border-radius:16px;border:1px solid var(--line);background:var(--card);overflow:hidden;margin:16px 0}
+.toolbar{padding:16px 20px}.filters{gap:3px;padding:3px;background:var(--bg);border-radius:10px}
+.filters button{padding:6px 11px;font-size:13px;background:transparent;color:var(--muted);border:1px solid transparent}
+.filters button[aria-pressed=true]{border-color:var(--line);background:var(--card);color:var(--ink);box-shadow:0 1px 2px #102f2610}
+input{font-size:14px;min-width:0;width:214px;padding:9px 12px}
+table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed}th,td{border-top:1px solid var(--line);text-align:left;padding:14px 20px;overflow-wrap:anywhere}
+thead th{background:var(--bg);color:var(--muted);font-size:12px;font-weight:600}th:first-child{width:35%}th:nth-child(2){width:17%}th:nth-child(3){width:27%}
+tbody th{font:650 14px ui-monospace,monospace}tbody td{font-size:13px;color:var(--muted)}
+tbody tr:hover{background:var(--bg)}.source{font:13px/1.65 ui-monospace,monospace}.hint{font-size:13px;color:var(--muted)}summary{cursor:pointer}
+#notes{background:var(--warm);color:var(--amber);border-radius:10px;padding:14px 18px;overflow-wrap:anywhere;margin:12px 0}
+#empty{padding:25px;text-align:center}#empty a{color:inherit}
+#count{font-weight:500;font-size:14px;color:var(--muted);letter-spacing:normal}
+.card .foot{padding:12px 20px;border-top:1px solid var(--line)}footer{padding:4px 0 36px}footer a{font-size:13px}
+dialog{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(490px,92%);box-shadow:0 28px 100px #0c272349}
+dialog::backdrop{background:#061c19a6}dialog p{font-size:14px;margin:10px 0}pre{padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:9px;overflow:auto;max-height:46vh;font:14px/1.7 monospace}
+#notice{color:var(--amber);font-size:14px}#notice:not(:empty){padding:10px 0}.foot details{max-width:100%}.foot summary{font-size:13px;color:var(--muted)}
+@media(max-width:940px){.summary{grid-template-columns:1fr}.kpis div:first-child{border:0;padding-left:0}.kpis div{padding:0 10px 0 20px}.kpis b{font-size:24px}.title{padding:22px 0 16px}}
+@media(max-width:720px){header .flex{min-height:auto}.nav{gap:12px}.nav a{font-size:13px}.brand{font-size:15px;gap:7px}.nav a:last-child{display:none}
+.summary{padding:20px;gap:16px}.ring{width:82px;height:82px;flex-basis:82px}.ring strong{width:69px;height:69px;font-size:22px}.score{gap:15px}
+.kpis div{padding:0 8px}.kpis small{font-size:12px;gap:4px}.summary h2{font-size:19px}.summary p{font-size:13px}
+.actions,.controls{width:100%;gap:8px}.actions button{flex:1;padding:10px 9px;font-size:13px}
+.toolbar{padding:14px}.filters{width:100%}.filters button{flex:1;padding:6px 4px}input{width:100%}thead{display:none}
+table,tbody{display:block}tbody tr{display:grid;grid-template-columns:1fr auto;gap:5px 10px;border-top:1px solid var(--line);padding:14px 16px;align-items:center}
+tbody th:first-child,tbody td{width:auto;padding:0;border:none}tbody td:nth-child(n+3){grid-column:1/-1}.card .foot{padding:12px 16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap flex"><div class="brand"><b>&gt;_</b>env-pair-check</div><nav class="nav"><a href="https://rudrapatel7338-gif.github.io/env-pair-check/">Rollback demo</a><a href="https://github.com/rudrapatel7338-gif/env-pair-check">GitHub</a></nav></div></header>
+<main class="wrap">
+<div class="title flex"><div><h1>Environment scanner</h1><p>Find the keys your code reads and the ones your setup is missing.</p></div>
+<div class="actions"><button id="choose" class="online" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 012-2h5l3 3h6a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2Z"/></svg>Scan folder</button>
+<button id="preview" class="primary" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Get .env.example</button></div></div>
+<div class="banner">
+<div class="side"><span class="tag" id="mode">Loading</span><span id="caption">Preparing the scanner…</span></div>
+<div class="side"><button class="link" id="reset" hidden>Reset demo</button><button id="env" hidden>Compare .env</button></div>
+</div>
+<input type="file" id="folder" webkitdirectory multiple hidden><input type="file" id="envfile" hidden>
+<div id="notice" role="status"></div>
+<section class="summary" aria-label="Key coverage">
+<div class="score"><div class="ring" id="ring"><strong id="score">—</strong></div>
+<div><h2>Key coverage</h2><p id="coverage">Waiting for input</p><p id="files"></p></div></div>
+<div class="kpis">
+<div><small><span class="dot" style="color:#b8ed8d"></span>Set</small><b id="set">—</b></div>
+<div><small><span class="dot" style="color:#ff9e97"></span>Missing</small><b id="missing">—</b></div>
+<div><small><span class="dot" style="color:#ffcd80"></span>Blank</small><b id="blank">—</b></div>
+<div><small><span class="dot" style="color:#acd6ff"></span>Review</small><b id="review">—</b></div>
+</div>
+</section>
+<details id="notes" hidden><summary id="noteTitle"></summary><ul id="noteList"></ul></details>
+<section class="card">
+<div class="toolbar"><h2>Variables <span id="count"></span></h2><div class="controls"><div class="filters" role="group" aria-label="Status filter"><button data-filter="all" aria-pressed="true">All</button><button data-filter="fix" aria-pressed="false">Needs attention</button><button data-filter="review" aria-pressed="false">Review</button></div>
+<input type="search" id="search" placeholder="Search keys or paths" aria-label="Search keys or paths"></div></div>
+<table><thead><tr><th>Key</th><th>Status</th><th>Source</th><th>Notes</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="empty" hidden>No matching keys. Try a different search or filter.</p>
+<div class="foot flex"><details><summary>How coverage works</summary><p class="hint">Coverage is the percentage of detected keys with nonblank values, including fallback expressions. Review flags are independent. They identify public prefixes paired with sensitive names, not confirmed exposure. No score is shown for malformed settings or zero keys.</p></details><button class="link" id="json">Download JSON</button></div>
+</section>
+<footer class="flex"><small id="privacy">Local processing only. No source code or configuration values are sent to a server.</small><a href="https://github.com/rudrapatel7338-gif/env-pair-check/issues/1">Share feedback</a></footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="flex"><h2 id="dialogTitle">Template preview</h2><button id="close" aria-label="Close preview">×</button></div><p id="guide">Review these empty assignments before adding them to your project.</p><pre id="contents"></pre><div class="flex"><button id="copy">Copy keys</button><button class="primary" id="save">Download .env.example</button></div></dialog>
+<script type="module">
+const snapshot = null;
+const $ = id => document.getElementById(id);
+const say = (id,value) => $(id).textContent = value;
+const el = (name,value,cls) => {
+  const node = document.createElement(name);
+  node.textContent = value;
+  if (cls) node.className = cls;
+  return node;
+};
+let report, filter = 'all', core, project;
+function download(name,data,type) {
+  const url = URL.createObjectURL(new Blob([data],{type}));
+  const link = document.createElement('a');
+  link.href = url; link.download = name; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function list() {
+  const query = $('search').value.trim().toLowerCase();
+  const items = report.entries.filter(r =>
+    (filter==='all' || r.review || (filter==='fix' && r.status!=='set')) &&
+    (!query || r.key.toLowerCase().includes(query) || r.locations.some(l=>l.file.toLowerCase().includes(query))));
+  const body = $('rows');
+  body.replaceChildren();
+  for (const item of items) {
+    const row = el('tr','');
+    const name = el('th',item.key);
+    name.scope = 'row';
+    const cell = el('td','');
+    cell.append(el('span',item.status[0].toUpperCase()+item.status.slice(1),'pill '+item.status));
+    const src = el('td','','source');
+    const refs = item.locations.map(l => l.file+':'+l.line);
+    if (refs.length === 1) src.textContent = refs[0];
+    else {
+      const group = el('details','');
+      group.append(el('summary',refs[0]+' +'+(refs.length-1)));
+      for (const ref of refs.slice(1)) group.append(el('div',ref));
+      src.append(group);
+    }
+    const reason = el('td','');
+    if (item.review) reason.append(el('span','Check public prefix','tag warn'));
+    else if (item.fallback) reason.textContent = 'Fallback expression';
+    else reason.textContent = item.status==='blank' ? 'Supply a value' : item.status==='missing' ? 'Add to .env' : '—';
+    row.append(name,cell,src,reason);
+    body.append(row);
+  }
+  $('empty').hidden = items.length !== 0;
+  say('count', items.length + ' / ' + report.total);
+  for (const b of document.querySelectorAll('[data-filter]')) b.setAttribute('aria-pressed',String(filter===b.dataset.filter));
+}
+function show(data,mode,caption) {
+  report = data;
+  say('mode',mode);say('caption',caption);
+  const score = data.score;
+  say('score',score === null ? 'N/A' : score+'%');
+  $('ring').style.setProperty('--progress',(score ?? 0)+'%');
+  say('coverage',data.ready+' of '+data.total+' keys have a value');
+  say('files',data.files+' source file'+(data.files===1?'':'s')+' checked');
+  for (const status of ['set','missing','blank']) say(status,data.entries.filter(r=>r.status===status).length);
+  say('review',data.entries.filter(r=>r.review).length);
+  const notes = [...data.notes.map(n=>n.file+(n.line ? ':'+n.line : '')+' — '+n.reason),...data.issues.map(i=>'.env line '+i.line+' — '+i.type)];
+  if (!data.hasEnv) notes.unshift('No environment file selected. All keys are treated as missing.');
+  if (!data.total) notes.unshift('No static keys found. Try a folder containing JS, JSX, TS or TSX.');
+  $('notes').hidden = !notes.length;
+  say('noteTitle',notes.length+' scan note'+(notes.length===1?'':'s')+' · '+(data.complete?'View details':'Check incomplete results'));
+  $('noteList').replaceChildren(...notes.slice(0,100).map(note=>el('li',note)));
+  if (notes.length>100) $('noteList').append(el('li','See the JSON download for all notes.'));
+  $('preview').disabled = !data.total;
+  $('env').hidden = !project;
+  $('reset').hidden = !project;
+  $('search').value = ''; filter='all'; list();
+}
+$('search').oninput = list;
+for (const b of document.querySelectorAll('[data-filter]')) b.onclick=()=>{filter=b.dataset.filter;list();};
+$('preview').onclick=()=>{
+  say('contents',report.entries.map(r=>r.key+'=\n').join(''));
+  say('guide',(report.complete?'':'Partial scan. Check the scan notes before using this file. ')+'All detected key names are included. No values are copied.');
+  say('copy','Copy keys'); $('modal').showModal();
+};
+$('close').onclick=()=>$('modal').close();
+$('save').onclick=()=>download('.env.example',$('contents').textContent,'text/plain');
+$('json').onclick=()=>download('env-pair-report.json',JSON.stringify(report,null,2),'application/json');
+$('copy').onclick=async()=>{
+  try {await navigator.clipboard.writeText($('contents').textContent);say('copy','Copied');}
+  catch {const range=document.createRange();range.selectNodeContents($('contents'));getSelection().removeAllRanges();getSelection().addRange(range);say('copy','Selected · use Copy');}
+};
+function reset() {
+  project=null; say('notice','');
+  show(core.example(),'Demo project','Fictional settings · scan a project folder to try your own code.');
+}
+function busy(value){
+  for (const id of ['choose','reset','env']) $(id).disabled=value;
+}
+$('choose').onclick=()=>$('folder').click();
+$('env').onclick=()=>$('envfile').click();
+$('reset').onclick=reset;
+$('folder').onchange=async e=>{
+  const files=Array.from(e.target.files);e.target.value='';
+  if (!files.length) return;
+  busy(true);say('notice','Scanning locally…');
+  try {
+    const scan=core.createScan();
+    let size=0,count=0;
+    for (const file of files) {
+      const parts=file.webkitRelativePath ? file.webkitRelativePath.split('/').slice(1) : [file.name];
+      const path=parts.join('/');
+      if (!core.sourceFile(file.name) || parts.some(p=>p.startsWith('.')||core.ignored.has(p))) continue;
+      if (++count>core.limits.files) {scan.skip('.','Source file count limit');break;}
+      if (file.size>core.limits.bytes) {scan.skip(path,'Over 1 MiB');continue;}
+      if ((size+=file.size)>core.limits.total) {scan.skip('.','Total source size limit');break;}
+      try {scan.add(path,await file.text());} catch {scan.skip(path,'Unreadable source');}
+      if (count%20===0) await new Promise(done=>setTimeout(done,0));
+    }
+    project=scan;
+    show(scan.finish(),'Local folder','Choose a .env file separately to check key coverage.');
+    say('notice','');
+  } catch {say('notice','Could not scan this folder. Try a smaller source directory.');}
+  finally {busy(false);}
+};
+$('envfile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if (!file || !project) return;
+  busy(true);
+  try {
+    if (file.size>core.limits.bytes) throw Error();
+    show(project.finish(await file.text()),'Local comparison','Source and settings checked in this browser.');
+    say('notice','');
+  } catch {say('notice','Cannot read the configuration. Select a UTF-8 file under 1 MiB.');}
+  finally {busy(false);}
+};
+if (snapshot) {
+  say('privacy','Offline report · key names and relative paths are visible. Review before sharing.');
+  show(snapshot,'Offline report','Snapshot from env-pair-check scan');
+} else {
+  try {
+    core = await import('./scanner.js');
+    $('choose').hidden = false;
+    reset();
+  } catch {
+    say('mode','Offline');say('caption','Open the hosted scanner or run node check.js scan --html > report.html from the project.');
+    $('json').disabled=true;
+  }
+}
+</script>
+</body>
+</html>

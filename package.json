@@ -1,7 +1,7 @@
 {
   "name": "env-pair-check",
-  "version": "0.3.1",
-  "description": "Compare .env files across environments with value-free CLI, JSON and offline HTML reports.",
+  "version": "0.4.0",
+  "description": "Scan JS and TypeScript for environment keys, generate empty .env.example files and compare local settings across deployments.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -17,7 +17,8 @@
     "check": "node check.js",
     "matrix": "node matrix.js --demo",
     "plan": "node plan.js --demo",
-    "demo": "node check.js --demo"
+    "demo": "node check.js --demo",
+    "scan": "node check.js scan --demo"
   },
   "homepage": "https://rudrapatel7338-gif.github.io/env-pair-check/",
   "repository": {
@@ -43,6 +44,11 @@
     "index.html",
     "inventory-*.example",
     "TRY_IT.md",
-    "CONTRIBUTING.md"
+    "CONTRIBUTING.md",
+    "parser.js",
+    "scanner.js",
+    "scan-cli.js",
+    "scan.html",
+    "scanner-preview.png"
   ]
 }

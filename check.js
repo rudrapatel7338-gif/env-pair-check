@@ -4,6 +4,8 @@ import { compare } from './compare.js';
 
 const usage = `Usage: node check.js [--strict] [--json] [template local]
        node check.js --demo [--json]
+       node check.js scan [folder] [--env file] [--json | --html] [--demo]
+       node check.js generate [folder] [--write] [--demo]
 Defaults: .env.example and .env
 --strict  Report local keys absent from the template
 --json    Write a machine-readable report
@@ -47,4 +49,10 @@ function run(args) {
   return ok ? 0 : 1;
 }
 
-process.exitCode = run(process.argv.slice(2));
+const [command, ...rest] = process.argv.slice(2);
+if (command === 'scan' || command === 'generate') {
+  const { runScan } = await import('./scan-cli.js');
+  process.exitCode = runScan(command,rest);
+} else {
+  process.exitCode = run(process.argv.slice(2));
+}

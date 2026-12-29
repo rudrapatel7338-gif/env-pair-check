@@ -15,6 +15,7 @@
 | Parsing and two-file comparison | compare.js and check.js | check.test.js |
 | Multi-file comparison and offline HTML | matrix.js and report.js | matrix.test.js |
 | Template changes and rollback | plan.js and action.yml | plan.test.js |
+| Code scanner and template generation | scanner.js, scan-cli.js and scan.html | scanner.test.js |
 | Browser demo and inventory examples | index.html and inventory-*.example | playground.test.js |
 
 Useful contributions include a failing example from a supported shell, keyboard accessibility fixes for the report, or tests for documented parser edge cases. Please open an issue before proposing a new dependency or changing exit codes.
@@ -33,3 +34,16 @@ Try the [inventory example](TRY_IT.md). If the difference between an extra key a
 To add a new demo scenario, update the selector and the scenarios object in index.html. Use only fictional key names. Keep each scenario small so playground.test.js can compare every combination with the real CLI. Update the expected number of combinations after checking the result.
 
 For a UI change, check keyboard navigation, narrow screens and the Reset button. In the pull request, say which checks you ran and which still need review.
+
+
+## Updating the source parser
+
+The runtime ships with the MIT-licensed Babel parser in parser.js. Do not edit the generated file directly. To rebuild from the pinned versions in a fresh checkout, run
+
+```sh
+npm install --no-save --package-lock=false @babel/parser@7.29.21 esbuild@0.27.7
+node build-parser.mjs
+node --test
+```
+
+Add a regression test for each supported access pattern. Use invented names and values. Check that errors, reports and generated templates never echo values or raw source text.

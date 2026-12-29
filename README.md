@@ -1,12 +1,43 @@
 # env-pair-check
 
-[**Try the live demo**](https://rudrapatel7338-gif.github.io/env-pair-check/) · [Give feedback on the demo](https://github.com/rudrapatel7338-gif/env-pair-check/issues/1)
+[**Open the scanner**](https://rudrapatel7338-gif.github.io/env-pair-check/scan.html) · [Rollback demo](https://rudrapatel7338-gif.github.io/env-pair-check/) · [Give feedback on the demo](https://github.com/rudrapatel7338-gif/env-pair-check/issues/1)
 
-Check which environment keys an app needs **before deployment and during rollback**. Compare development, staging and production side by side, or check a pull request using templates alone. Runs locally with Node.js 22.12 or newer and zero installed dependencies.
+Find environment keys in JavaScript and TypeScript, build a blank .env.example and check which settings are missing. Compare environments and catch rollback problems before deploying. The CLI needs Node.js 22.12 or newer. The parser is bundled, so extracting the source ZIP is enough.
 
 [Download main as ZIP](https://github.com/rudrapatel7338-gif/env-pair-check/archive/refs/heads/main.zip) · [Report a problem](https://github.com/rudrapatel7338-gif/env-pair-check/issues/new) · [Contribute](CONTRIBUTING.md)
 
-## Try it without Node.js
+## New in v0.4.0 · Scan a project
+
+[Try the browser scanner](https://rudrapatel7338-gif.github.io/env-pair-check/scan.html). Start with fictional data, or choose **Scan folder** and select a small app. Choose **Compare .env** separately to check your settings. Select **Get .env.example** to review, copy or download blank assignments. The app runs locally in the browser. It never sends selected files to a server. For sensitive projects, use the CLI on a trusted local checkout.
+
+[![The scanner with fictional settings and key coverage](scanner-preview.png)](https://rudrapatel7338-gif.github.io/env-pair-check/scan.html)
+
+After installing from GitHub as described below, run these commands in your app folder. With an extracted ZIP, use `node /path/to/check.js` in place of `npx env-pair-check`.
+
+```sh
+npx env-pair-check scan
+npx env-pair-check generate
+npx env-pair-check generate --write
+npx env-pair-check scan --html > report.html
+```
+
+The preview never writes files. The write command creates a new .env.example only if no file already exists and the scan found keys with no reported gaps in parsing. It never modifies your .env. Shell redirection can overwrite a report, so pick a fresh output path.
+
+| Option | Use |
+| --- | --- |
+| `scan app --env app/.env.local` | Scan a single app in a monorepo. Explicit environment paths are relative to the working directory. |
+| `scan --json` | Produce CI-friendly key states, relative paths and line numbers without source snippets or values. |
+| `scan --html` | Write a self-contained offline dashboard to standard output. |
+| `scan --demo` | Try a fictional 6-key example with 4 set, 1 missing and 1 blank. Exit 1 is expected. |
+| `generate --demo` | Preview six empty assignments without reading project files. |
+
+**Coverage** is the rounded percentage of unique detected keys with nonblank settings. It measures presence, including keys with fallback expressions. It cannot confirm a working credential or a successful deployment. Review warnings about sensitive-looking public names separately. An absent .env counts as no values. Malformed settings or zero keys yield no score. Review reports before sharing because key names and relative paths remain visible.
+
+**Scanner scope.** The bundled Babel parser reads JS, JSX, TS, TSX, MJS, CJS, MTS and CTS. It recognizes static `process.env.PORT`, `import.meta.env.VITE_URL`, quoted bracket access and simple destructuring, including aliases. It ignores comments, strings and Vite built-ins. It does not execute project code. Computed keys and indirect access may be missed. Local shadowing, tests and framework-provided keys can create false positives. Unreadable or unsupported files and detected dynamic lookups are reported as partial results. The scanner skips dot paths within the project, common build and dependency folders, declaration files and minified bundles. The CLI skips symbolic links. Limits are 1 MiB per file, 1,500 source files and 25 MiB of source in total.
+
+**Exit codes.** For scans, 0 means all detected keys are filled with no warnings. Status 1 means review needed, including partial and empty scans. Status 2 means an argument, read or write error. A successful template preview or creation returns 0 even if the project has no .env.
+
+## Try the rollback demo without Node.js
 
 Extract the ZIP and double-click **index.html**. Switch sample keys on and off to see when a deployment can pass while rollback fails. The three fictional scenarios run offline and require no credentials.
 
@@ -23,7 +54,7 @@ npx env-pair-plan --help
 npx env-pair-matrix --help
 ```
 
-For an offline install, run `npm pack` in a local copy of the checker. Then use `npm install --save-dev /path/to/env-pair-check-0.3.1.tgz` in your project. Both installation methods provide the three command names above. The examples below use the equivalent source files from the ZIP.
+For an offline install, run `npm pack` in a local copy of the checker. Then use `npm install --save-dev /path/to/env-pair-check-0.4.0.tgz` in your project. Both installation methods provide the three command names above. The examples below use the equivalent source files from the ZIP.
 
 ## Try a rollback check in 30 seconds
 
@@ -172,4 +203,4 @@ Run `node --test` to exercise all three commands. See [the contribution guide](C
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The bundled [Babel parser](parser.js) includes its MIT license notice.
